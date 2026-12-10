@@ -66,6 +66,15 @@ const std::vector<Def> defs {
         { "delayOn", 1 }, { "delayTime", 350 }, { "delayFeedback", 0.3f }, { "delayMix", 0.18f },
         { "reverbOn", 1 }, { "reverbSize", 0.75f }, { "reverbMix", 0.3f } } },
 
+    // Simulasi akustik: kabinet OFF, amp clean hampir tanpa gain sebagai EQ tambahan
+    { "Acoustic Sim", 90.0, 127.5, -6.0f,
+      { { "ampOn", 1 }, { "ampType", 0 }, { "gain", 0.5f }, { "bass", 3.0f }, { "mid", 2.0f }, { "treble", 9.0f },
+        { "presence", 9.0f }, { "master", 7.0f }, { "cabOn", 0 }, { "gate", -58 },
+        { "compOn", 1 }, { "compSustain", 5.0f }, { "compLevel", 0.0f },
+        { "eqOn", 1 }, { "eq100", 1.0f }, { "eq400", -5.0f }, { "eq800", -4.0f }, { "eq2k", 4.0f }, { "eq5k", 10.0f },
+        { "chorusOn", 1 }, { "chorusRate", 0.3f }, { "chorusDepth", 0.15f }, { "chorusMix", 0.2f },
+        { "reverbOn", 1 }, { "reverbSize", 0.35f }, { "reverbMix", 0.2f } } },
+
     { "Lead Dangdut", 57.0, 88.5, -6.0f,
       { { "ampType", 1 }, { "gain", 6.0f }, { "bass", 4.0f }, { "mid", 7.0f }, { "treble", 7.0f }, { "presence", 6.5f },
         { "master", 5.5f }, { "gate", -55 },
@@ -77,6 +86,9 @@ const std::vector<Def> defs {
         { "reverbOn", 1 }, { "reverbSize", 0.6f }, { "reverbMix", 0.2f } } },
 };
 
+bool ampOff (const Def& d);
+const char* calibId (const Def& d);
+
 void applyPreset (JNStudioAmpProcessor& p, const Def& d, float master)
 {
     for (auto* param : p.getParameters())
@@ -84,14 +96,22 @@ void applyPreset (JNStudioAmpProcessor& p, const Def& d, float master)
             r->setValueNotifyingHost (r->getDefaultValue());
     for (auto& [id, v] : d.values)
         if (auto* param = p.apvts.getParameter (id))
-            param->setValueNotifyingHost (param->convertTo0to1 (juce::String (id) == "master" ? master : v));
+            param->setValueNotifyingHost (param->convertTo0to1 (juce::String (id) == calibId (d) ? master : v));
 }
+
+bool ampOff (const Def& d)
+{
+    for (auto& [id, v] : d.values)
+        if (juce::String (id) == "ampOn") return v < 0.5f;
+    return false;
+}
+const char* calibId (const Def& d) { return ampOff (d) ? "output" : "master"; }
 
 float masterOf (const Def& d)
 {
     for (auto& [id, v] : d.values)
-        if (juce::String (id) == "master") return v;
-    return 7.0f;
+        if (juce::String (id) == calibId (d)) return v;
+    return ampOff (d) ? -3.0f : 7.0f;
 }
 
 // Proses bagian DI; kembalikan puncak (dBFS) setelah 0,5 detik pertama
@@ -146,7 +166,8 @@ int main (int argc, char** argv)
         float peak = render (d, master, in, sr, out);
         for (int it = 0; it < 3 && std::abs (peak - d.targetPeakDb) > 0.5f; ++it)
         {
-            master = juce::jlimit (0.0f, 10.0f, master + (d.targetPeakDb - peak) / 3.6f);
+            master = ampOff (d) ? juce::jlimit (-24.0f, 12.0f, master + (d.targetPeakDb - peak))
+                                : juce::jlimit (0.0f, 10.0f, master + (d.targetPeakDb - peak) / 3.6f);
             master = std::round (master * 10.0f) / 10.0f;
             peak = render (d, master, in, sr, out);
         }
@@ -166,7 +187,7 @@ int main (int argc, char** argv)
         std::unique_ptr<juce::AudioFormatWriter> w (wav.createWriterFor (new juce::FileOutputStream (wavFile), sr, 2, 24, {}, 0));
         w->writeFromAudioSampleBuffer (out, 0, out.getNumSamples());
 
-        std::printf ("%-16s master %.1f  peak %5.1f dBFS\n", d.name, master, peak);
+        std::printf ("%-16s %s %.1f  peak %5.1f dBFS\n", d.name, calibId (d), master, peak);
     }
     return 0;
 }

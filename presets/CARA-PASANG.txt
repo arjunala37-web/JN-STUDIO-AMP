@@ -7,3 +7,4 @@ Cara memasang preset JN STUDIO AMP (tanpa install ulang plugin)
 Semua preset disetel untuk Squier single-coil:
 - Lead / Chug  : pakai pickup BRIDGE
 - Clean        : pakai pickup NECK
+- Acoustic Sim : pakai pickup NECK (genjreng/arpeggio), amp clean tanpa gain, kabinet OFF
