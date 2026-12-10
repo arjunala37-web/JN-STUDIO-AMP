@@ -1,0 +1,20 @@
+JN STUDIO AMP - Cara Instal di Mac
+==================================
+
+1. Salin plugin:
+   - "JN STUDIO AMP.vst3"      ->  ~/Library/Audio/Plug-Ins/VST3/        (untuk Cubase)
+   - "JN STUDIO AMP.component" ->  ~/Library/Audio/Plug-Ins/Components/  (untuk Logic/GarageBand, opsional)
+
+   Tip: di Finder tekan Cmd+Shift+G lalu ketik ~/Library/Audio/Plug-Ins/VST3
+
+2. Buka Terminal, jalankan (supaya macOS tidak memblokir plugin):
+
+   xattr -rd com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"JN STUDIO AMP.vst3"
+   xattr -rd com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"JN STUDIO AMP.component"
+
+3. Buka Cubase -> Studio > VST Plug-in Manager -> klik "Rescan".
+   Plugin ada di kategori Distortion, vendor "JN STUDIO".
+
+4. Pakai pada track Audio (mono atau stereo) yang input-nya gitar.
+   Matikan monitoring ganda: aktifkan tombol Monitor di track, set buffer
+   audio interface ke 64-128 sampel supaya latency kecil.
