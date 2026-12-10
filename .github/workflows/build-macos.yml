@@ -3,6 +3,7 @@ name: Build macOS (VST3 + AU)
 on:
   push:
     branches: [ main ]
+    paths-ignore: [ 'presets/**', 'docs/**', 'README.md' ]
     tags: [ 'v*' ]
   workflow_dispatch:
 

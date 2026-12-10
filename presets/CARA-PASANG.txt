@@ -1,0 +1,9 @@
+Cara memasang preset JN STUDIO AMP (tanpa install ulang plugin)
+1. Di plugin klik ikon gear (pengaturan) -> "Buka folder preset user"
+   (atau buka Finder: Documents/JN STUDIO AMP/Presets)
+2. Salin semua file .jnpreset ke folder itu.
+3. Klik nama preset di bagian atas plugin -> preset ada di "USER PRESETS".
+
+Semua preset disetel untuk Squier single-coil:
+- Lead / Chug  : pakai pickup BRIDGE
+- Clean        : pakai pickup NECK
