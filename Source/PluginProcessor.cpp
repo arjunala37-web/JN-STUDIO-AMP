@@ -34,6 +34,23 @@ const std::vector<Preset>& factoryPresets()
                                    { "odLevel", 5.0f }, { "gate", -58 }, { "mid", 6.5f }, { "treble", 6.0f }, { "presence", 6.0f },
                                    { "delayOn", 1 }, { "delayTime", 450 }, { "delayFeedback", 0.35f }, { "delayMix", 0.22f },
                                    { "reverbOn", 1 }, { "reverbSize", 0.6f }, { "reverbMix", 0.18f } } },
+        // Disetel dari rekaman DI Squier 60s single-coil (pickup bridge)
+        { "Seize the Day Lead",  { { "ampType", 3 }, { "gain", 7.0f }, { "bass", 5.0f }, { "mid", 7.0f }, { "treble", 5.5f },
+                                   { "presence", 5.5f }, { "master", 3.5f }, { "gate", -50 },
+                                   { "odOn", 1 }, { "odDrive", 0.25f }, { "odTone", 0.45f }, { "odLevel", 6.0f },
+                                   { "eqOn", 1 }, { "eq100", 0.0f }, { "eq400", 2.0f }, { "eq800", 2.5f }, { "eq2k", 0.5f }, { "eq5k", -2.5f },
+                                   { "cabType", 0 }, { "mic1", 0 }, { "mic2", 1 }, { "micMix", 35 }, { "room", 15 },
+                                   { "delayOn", 1 }, { "delayTime", 400 }, { "delayFeedback", 0.35f }, { "delayMix", 0.22f },
+                                   { "reverbOn", 1 }, { "reverbSize", 0.6f }, { "reverbMix", 0.18f } } },
+        // Disetel dari rekaman DI Squier 60s single-coil (pickup neck)
+        { "So Far Away Clean",   { { "ampType", 0 }, { "gain", 3.0f }, { "bass", 4.5f }, { "mid", 5.0f }, { "treble", 6.5f },
+                                   { "presence", 6.0f }, { "master", 7.0f }, { "gate", -56 },
+                                   { "compOn", 1 }, { "compSustain", 4.0f }, { "compLevel", 0.0f },
+                                   { "eqOn", 1 }, { "eq100", -2.0f }, { "eq400", -1.0f }, { "eq800", 0.0f }, { "eq2k", 1.5f }, { "eq5k", 2.0f },
+                                   { "cabType", 2 }, { "mic1", 3 }, { "mic2", 1 }, { "micMix", 30 }, { "room", 25 },
+                                   { "chorusOn", 1 }, { "chorusRate", 0.7f }, { "chorusDepth", 0.35f }, { "chorusMix", 0.35f },
+                                   { "delayOn", 1 }, { "delayTime", 380 }, { "delayFeedback", 0.25f }, { "delayMix", 0.15f },
+                                   { "reverbOn", 1 }, { "reverbSize", 0.7f }, { "reverbMix", 0.28f } } },
         { "Dirty Pedal Rock",    { { "ampType", 1 }, { "gain", 4.0f }, { "distOn", 1 }, { "distDrive", 0.45f },
                                    { "distTone", 0.55f }, { "gate", -65 }, { "mid", 6.0f } } },
     };

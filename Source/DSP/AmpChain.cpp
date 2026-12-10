@@ -88,7 +88,7 @@ void AmpChain::prepare (double sr, int maxBlockSize)
 
 void AmpChain::reset()
 {
-    gateEnv = 0.0f; gateGain = 1.0f; gateIsOpen = true; compEnv = 0.0f;
+    gateEnv = 0.0f; gateGain = 0.0f; gateIsOpen = false; compEnv = 0.0f; // gate mulai tertutup: tanpa dengung saat start
     if (oversampler) oversampler->reset();
 
     for (auto* f : { &odHpf, &odLpf, &distHpf, &distLpf, &preHpf, &preMid, &toneBass, &toneMid, &toneTreble,

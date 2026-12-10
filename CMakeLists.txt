@@ -74,4 +74,13 @@ if(JN_BUILD_TESTS)
         JucePlugin_Name="JN STUDIO AMP" JucePlugin_VersionString="1.0.0" JUCE_STANDALONE_APPLICATION=1)
     target_link_libraries(JNStudioAmpTest PRIVATE juce::juce_audio_utils juce::juce_gui_extra juce::juce_dsp
         PUBLIC juce::juce_recommended_config_flags)
+
+    juce_add_console_app(JNRenderDI PRODUCT_NAME "JNRenderDI")
+    target_sources(JNRenderDI PRIVATE Tests/RenderDI.cpp
+        Source/PluginProcessor.cpp Source/PluginEditor.cpp Source/DSP/AmpChain.cpp
+        Source/UI/JNLookAndFeel.cpp Source/UI/Widgets.cpp)
+    target_compile_definitions(JNRenderDI PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
+        JucePlugin_Name="JN STUDIO AMP" JucePlugin_VersionString="1.0.0" JUCE_STANDALONE_APPLICATION=1)
+    target_link_libraries(JNRenderDI PRIVATE juce::juce_audio_utils juce::juce_gui_extra juce::juce_dsp
+        PUBLIC juce::juce_recommended_config_flags)
 endif()

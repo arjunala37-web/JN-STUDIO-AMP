@@ -20,7 +20,9 @@ Plugin amp & efek gitar (VST3 / AU) untuk **Rock, Pop Punk dan Metal**. Dibuat d
 Distorsi diproses dengan oversampling 4x supaya tidak kasar. Jendela plugin bisa diubah ukurannya (70% s/d 150%).
 
 ### Preset pabrik
-Clean Shimmer, Classic Rock Crunch, Pop Punk Rhythm, Pop Punk Lead, Metal Chug, Metal Lead, Dirty Pedal Rock.
+Clean Shimmer, Classic Rock Crunch, Pop Punk Rhythm, Pop Punk Lead, Metal Chug, Metal Lead, **Seize the Day Lead**, **So Far Away Clean**, Dirty Pedal Rock.
+
+Dua preset bertanda tebal disetel dari rekaman DI Squier 60s (single-coil): pickup bridge untuk lead, pickup neck untuk clean. Contoh suaranya ada di `docs/contoh-suara/`.
 Preset user disimpan di `~/Documents/JN STUDIO AMP/Presets`.
 
 ## Build untuk Mac lewat GitHub (tanpa install apa pun)
