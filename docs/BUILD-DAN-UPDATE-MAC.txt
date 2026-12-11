@@ -1,0 +1,86 @@
+JN STUDIO AMP - Build di Mac sendiri + ganti plugin lama ke versi baru (lewat Terminal)
+=====================================================================================
+
+Tutup Cubase dulu sebelum mulai.
+Salin perintah satu blok demi satu blok ke Terminal, lalu tekan Enter.
+
+
+LANGKAH 1 - Alat build (cukup sekali seumur Mac)
+------------------------------------------------
+xcode-select --install
+
+   (Muncul jendela, klik "Install". Kalau muncul pesan "already installed", lanjut saja.)
+
+eval "$(/opt/homebrew/bin/brew shellenv)" 2>/dev/null || eval "$(/usr/local/bin/brew shellenv)"
+brew install cmake
+cmake --version
+
+   (Harus muncul "cmake version 3.x". Kalau "command not found", ulangi baris eval di atas.)
+
+
+LANGKAH 2 - Hapus plugin versi lama
+-----------------------------------
+rm -rf ~/Library/Audio/Plug-Ins/VST3/"JN STUDIO AMP.vst3"
+rm -rf ~/Library/Audio/Plug-Ins/Components/"JN STUDIO AMP.component"
+
+   Kalau dulu Anda memasangnya di folder sistem (/Library, tanpa ~), hapus juga
+   (diminta password Mac):
+
+sudo rm -rf /Library/Audio/Plug-Ins/VST3/"JN STUDIO AMP.vst3"
+sudo rm -rf /Library/Audio/Plug-Ins/Components/"JN STUDIO AMP.component"
+
+   Cek sudah bersih (tidak boleh ada "JN STUDIO AMP" di hasilnya):
+
+ls ~/Library/Audio/Plug-Ins/VST3/ /Library/Audio/Plug-Ins/VST3/
+
+   Preset user di Documents/JN STUDIO AMP/Presets TIDAK ikut terhapus.
+
+
+LANGKAH 3 - Unduh kode terbaru dan build
+----------------------------------------
+cd ~
+git clone https://github.com/arjunala37-web/JN-STUDIO-AMP.git 2>/dev/null || (cd JN-STUDIO-AMP && git pull)
+cd ~/JN-STUDIO-AMP
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release --target JNStudioAmp_VST3 JNStudioAmp_AU -j 8
+
+   Build pertama 5-15 menit (JUCE ikut diunduh otomatis). Selesai kalau muncul
+   "[100%] Built target JNStudioAmp_VST3" tanpa kata "error".
+
+
+LANGKAH 4 - Pasang versi baru
+-----------------------------
+mkdir -p ~/Library/Audio/Plug-Ins/VST3 ~/Library/Audio/Plug-Ins/Components
+cp -R build/JNStudioAmp_artefacts/Release/VST3/"JN STUDIO AMP.vst3" ~/Library/Audio/Plug-Ins/VST3/
+cp -R build/JNStudioAmp_artefacts/Release/AU/"JN STUDIO AMP.component" ~/Library/Audio/Plug-Ins/Components/
+codesign --force --deep --sign - ~/Library/Audio/Plug-Ins/VST3/"JN STUDIO AMP.vst3"
+codesign --force --deep --sign - ~/Library/Audio/Plug-Ins/Components/"JN STUDIO AMP.component"
+xattr -rd com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/"JN STUDIO AMP.vst3" 2>/dev/null
+killall -9 AudioComponentRegistrar 2>/dev/null
+
+   Cek versinya (harus 1.1.0):
+
+defaults read ~/Library/Audio/Plug-Ins/VST3/"JN STUDIO AMP.vst3"/Contents/Info.plist CFBundleShortVersionString
+
+
+LANGKAH 5 - Cubase
+------------------
+1. Buka Cubase -> Studio > VST Plug-in Manager -> klik Rescan (ikon panah melingkar).
+2. Kalau plugin tidak muncul: di Plug-in Manager buka bagian "Blocklist"/"Ignored",
+   pilih JN STUDIO AMP lalu "Reactivate".
+3. Project lama tetap terbuka normal: ID plugin sama, setelan ikut termuat.
+
+
+UPDATE BERIKUTNYA (kalau ada versi baru lagi)
+---------------------------------------------
+Tutup Cubase, lalu cukup jalankan:
+
+cd ~/JN-STUDIO-AMP && git pull
+cmake --build build --config Release --target JNStudioAmp_VST3 JNStudioAmp_AU -j 8
+
+lalu ulangi Langkah 2 dan Langkah 4.
+
+
+KALAU ADA ERROR
+---------------
+Foto/salin 20 baris terakhir di Terminal dan kirim ke Claude.
