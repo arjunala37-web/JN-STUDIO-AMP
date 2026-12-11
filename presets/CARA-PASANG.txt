@@ -8,3 +8,14 @@ Semua preset disetel untuk Squier single-coil:
 - Lead / Chug  : pakai pickup BRIDGE
 - Clean        : pakai pickup NECK
 - Acoustic Sim : pakai pickup NECK (genjreng/arpeggio), amp clean tanpa gain, kabinet OFF
+
+Preset Melayu / Malaysia:
+- Slow Rock Melayu Lead : pickup BRIDGE (melodi panjang, delay + reverb lebar)
+- Rock Kapak Rhythm     : pickup BRIDGE (power chord / riff)
+- Balada Melayu Clean   : pickup NECK (petikan arpeggio, chorus tipis)
+- Pop Yeh-Yeh Twang     : pickup BRIDGE (melodi 60-an, slapback delay)
+
+Preset gaya Ari Lasso (band pengiring):
+- Ari Lasso Clean  : pickup NECK (intro/arpeggio balada)
+- Ari Lasso Crunch : pickup BRIDGE (chord reff, crunch ringan)
+- Ari Lasso Lead   : pickup BRIDGE (melodi/solo, sustain + delay)
