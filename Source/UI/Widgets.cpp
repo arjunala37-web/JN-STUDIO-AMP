@@ -38,6 +38,34 @@ void IconButton::paintButton (Graphics& g, bool over, bool down)
 }
 
 //==============================================================================
+LetterButton::LetterButton (const String& letter, const String& tooltip) : Button (letter)
+{
+    setTooltip (tooltip);
+    setMouseCursor (MouseCursor::PointingHandCursor);
+}
+
+void LetterButton::paintButton (Graphics& g, bool over, bool down)
+{
+    auto b = getLocalBounds().toFloat().reduced (1.5f);
+    const bool sel = getToggleState();
+    if (sel)
+    {
+        g.setGradientFill (ColourGradient (Colours::orange, 0, b.getY(), Colours::orangeDk, 0, b.getBottom(), false));
+        g.fillRoundedRectangle (b, 6.0f);
+    }
+    else
+    {
+        g.setColour (over ? Colour (0xff2a2a2e) : Colour (0xff202023));
+        g.fillRoundedRectangle (b, 6.0f);
+        g.setColour (Colour (0xff35353a));
+        g.drawRoundedRectangle (b, 6.0f, 1.0f);
+    }
+    g.setColour (sel ? Colours::black : (over || down ? Colours::white : Colours::textDim));
+    g.setFont (font (16.0f, true));
+    g.drawText (getButtonText(), b, Justification::centred);
+}
+
+//==============================================================================
 void ToggleSwitch::paintButton (Graphics& g, bool over, bool)
 {
     auto b = getLocalBounds().toFloat();

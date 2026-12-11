@@ -245,7 +245,7 @@ void AmpChain::process (float* data, int numSamples)
         data[i] = x;
     }
 
-    // 2) Overdrive, Distortion, Preamp — oversampled 4x supaya distorsi halus
+    // 2) Overdrive, Distortion, Preamp — oversampled 2x/4x supaya distorsi halus
     float* chans[1] = { data };
     juce::dsp::AudioBlock<float> block (chans, 1, (size_t) numSamples);
     auto up = oversampler->processSamplesUp (block);

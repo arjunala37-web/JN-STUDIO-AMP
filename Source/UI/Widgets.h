@@ -124,6 +124,15 @@ private:
 };
 
 //==============================================================================
+// Tombol huruf kecil untuk A/B compare
+class LetterButton : public juce::Button
+{
+public:
+    LetterButton (const juce::String& letter, const juce::String& tooltip);
+    void paintButton (juce::Graphics&, bool over, bool down) override;
+};
+
+//==============================================================================
 class SidebarButton : public juce::Button
 {
 public:

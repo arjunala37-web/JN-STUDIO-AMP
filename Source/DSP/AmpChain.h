@@ -48,6 +48,10 @@ public:
 
     int  getLatencyInSamples() const;
 
+    // 1 = 2x (Eco, CPU ringan), 2 = 4x (High). Berlaku pada prepare() berikutnya.
+    void setOversamplingLog2 (int f) { osFactorLog2 = juce::jlimit (1, 2, f); }
+    int  getOversamplingLog2() const { return osFactorLog2; }
+
     void loadImpulseResponse (const juce::File& file);
     void clearImpulseResponse();
     bool hasImpulseResponse() const { return irLoaded.load(); }
@@ -69,7 +73,7 @@ private:
     float processComp (float x);
 
     double sampleRate = 44100.0, osRate = 176400.0;
-    static constexpr int osFactorLog2 = 2;  // 4x oversampling
+    int osFactorLog2 = 2;  // 4x oversampling (High)
     std::unique_ptr<juce::dsp::Oversampling<float>> oversampler;
 
     AmpSettings settings, lastSettings;

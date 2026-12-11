@@ -4,6 +4,7 @@
 #include "PluginProcessor.h"
 #include "UI/JNLookAndFeel.h"
 #include "UI/Widgets.h"
+#include "DSP/PitchDetector.h"
 
 //==============================================================================
 // Halaman bergaya kepala amp: rangka, handle, grille bercahaya, dan plat kontrol
@@ -99,6 +100,36 @@ private:
 };
 
 //==============================================================================
+// Tuner kromatik: aktif selama halaman ini terlihat
+class TunerPage : public ChassisPage, private juce::Timer
+{
+public:
+    explicit TunerPage (JNStudioAmpProcessor&);
+    ~TunerPage() override;
+    void resized() override;
+    void visibilityChanged() override;
+
+private:
+    void paintGrilleContent (juce::Graphics&, juce::Rectangle<float>) override;
+    void paintPlateContent (juce::Graphics&, juce::Rectangle<float>) override;
+    void timerCallback() override;
+    void setReference (float hz);
+
+    JNStudioAmpProcessor& processor;
+    jnamp::PitchDetector detector;
+    std::vector<float> samples;
+    std::vector<float> history;
+    jnui::ToggleSwitch muteSwitch;
+    jnui::IconButton refDown { jnui::Icon::prev, "Turunkan referensi A4" },
+                     refUp   { jnui::Icon::next, "Naikkan referensi A4" };
+
+    int   noteMidi = -1;
+    float cents = 0.0f, frequency = 0.0f;
+    juce::uint32 lastValidMs = 0;
+    bool  hasSignal = false;
+};
+
+//==============================================================================
 // Seluruh tampilan pada ukuran dasar 1240 x 662 (diskalakan oleh editor)
 class MainView : public juce::Component
 {
@@ -114,12 +145,13 @@ public:
     void tick();
 
 private:
-    enum PageId { amp, cabinet, pedals, irLoader, eq, compressor, reverb, delay, modulation, numPages };
+    enum PageId { amp, cabinet, pedals, irLoader, eq, compressor, reverb, delay, modulation, tuner, numPages };
     void showPage (int page);
     void showPresetMenu();
     void showSaveDialog();
     void showDeleteDialog();
     void showSettingsMenu();
+    void showMidiInfo();
 
     JNStudioAmpProcessor& processor;
     jnui::LookAndFeel lnf;
@@ -135,6 +167,8 @@ private:
                      settingsButton { jnui::Icon::gear, "Pengaturan" },
                      powerButton { jnui::Icon::power, "Power (bypass plugin)" };
     jnui::PresetSelector presetSelector;
+    jnui::LetterButton abA { "A", "Setelan A (klik untuk pindah)" }, abB { "B", "Setelan B (klik untuk pindah)" };
+    jnui::IconButton abCopy { jnui::Icon::copy, "Salin setelan aktif ke slot lainnya" };
     std::unique_ptr<juce::ParameterAttachment> bypassAtt;
 
     // Sidebar + halaman

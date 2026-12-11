@@ -149,6 +149,22 @@ void drawIcon (Graphics& g, Icon icon, Rectangle<float> a, Colour c)
             p.cubicTo (P (0.25f, -0.05f), P (0.35f, -0.05f), P (0.5f, 0.5f));
             p.cubicTo (P (0.65f, 1.05f), P (0.75f, 1.05f), P (0.9f, 0.5f));
             g.strokePath (p, stroke); break;
+        case Icon::tuner:
+        {
+            // Busur meter dengan jarum
+            const auto c0 = P (0.5f, 0.78f);
+            p.addCentredArc (c0.x, c0.y, s * 0.42f, s * 0.42f, 0.0f, -1.25f, 1.25f, true);
+            g.strokePath (p, stroke);
+            Path n;
+            n.startNewSubPath (c0); n.lineTo (P (0.66f, 0.3f));
+            g.strokePath (n, PathStrokeType (lw * 1.2f, PathStrokeType::curved, PathStrokeType::rounded));
+            g.fillEllipse (Rectangle<float> (s * 0.14f, s * 0.14f).withCentre (c0));
+            break;
+        }
+        case Icon::copy:
+            p.addRoundedRectangle (Rectangle<float> (x + s * 0.3f, y + s * 0.12f, s * 0.56f, s * 0.6f), s * 0.07f);
+            p.addRoundedRectangle (Rectangle<float> (x + s * 0.14f, y + s * 0.3f, s * 0.56f, s * 0.6f), s * 0.07f);
+            g.strokePath (p, stroke); break;
         case Icon::mic:
             g.fillRoundedRectangle (Rectangle<float> (x + s * 0.36f, y + s * 0.05f, s * 0.28f, s * 0.45f), s * 0.06f);
             g.setColour (c.darker (0.6f));

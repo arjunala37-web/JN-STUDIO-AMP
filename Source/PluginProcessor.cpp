@@ -6,44 +6,45 @@ namespace
 struct Preset
 {
     const char* name;
+    const char* category;
     std::vector<std::pair<const char*, float>> values; // parameter lain = default
 };
 
 const std::vector<Preset>& factoryPresets()
 {
     static const std::vector<Preset> presets {
-        { "Clean Shimmer",       { { "ampType", 0 }, { "gain", 3.0f }, { "bass", 5.0f }, { "mid", 5.0f }, { "treble", 6.5f },
+        { "Clean Shimmer", "JN Studio",       { { "ampType", 0 }, { "gain", 3.0f }, { "bass", 5.0f }, { "mid", 5.0f }, { "treble", 6.5f },
                                    { "presence", 6.0f }, { "master", 7.0f }, { "compOn", 1 }, { "compSustain", 4.0f },
                                    { "chorusOn", 1 }, { "chorusRate", 0.6f }, { "chorusDepth", 0.35f }, { "chorusMix", 0.4f },
                                    { "reverbOn", 1 }, { "reverbSize", 0.7f }, { "reverbMix", 0.3f },
                                    { "cabType", 2 }, { "mic1", 3 }, { "mic2", 1 }, { "micMix", 30 }, { "room", 25 } } },
-        { "Classic Rock Crunch", { { "ampType", 1 }, { "gain", 5.5f }, { "master", 6.0f }, { "bass", 5.5f }, { "mid", 6.0f }, { "treble", 6.0f },
+        { "Classic Rock Crunch", "JN Studio", { { "ampType", 1 }, { "gain", 5.5f }, { "master", 6.0f }, { "bass", 5.5f }, { "mid", 6.0f }, { "treble", 6.0f },
                                    { "presence", 5.0f }, { "gate", -75 }, { "reverbOn", 1 }, { "reverbSize", 0.35f },
                                    { "reverbMix", 0.12f }, { "cabType", 1 }, { "room", 15 } } },
-        { "Pop Punk Rhythm",     { { "ampType", 2 }, { "gain", 7.0f }, { "odOn", 1 }, { "odDrive", 0.15f }, { "odTone", 0.55f },
+        { "Pop Punk Rhythm", "JN Studio",     { { "ampType", 2 }, { "gain", 7.0f }, { "odOn", 1 }, { "odDrive", 0.15f }, { "odTone", 0.55f },
                                    { "odLevel", 3.0f }, { "gate", -62 }, { "bass", 6.0f }, { "mid", 6.5f }, { "treble", 6.0f },
                                    { "presence", 6.0f } } },
-        { "Pop Punk Lead",       { { "ampType", 2 }, { "gain", 8.0f }, { "master", 5.5f }, { "odOn", 1 }, { "odDrive", 0.3f }, { "odTone", 0.6f },
+        { "Pop Punk Lead", "JN Studio",       { { "ampType", 2 }, { "gain", 8.0f }, { "master", 5.5f }, { "odOn", 1 }, { "odDrive", 0.3f }, { "odTone", 0.6f },
                                    { "odLevel", 4.0f }, { "gate", -68 }, { "mid", 7.0f }, { "treble", 6.0f }, { "presence", 6.0f },
                                    { "delayOn", 1 }, { "delayTime", 380 }, { "delayFeedback", 0.3f }, { "delayMix", 0.2f },
                                    { "reverbOn", 1 }, { "reverbSize", 0.5f }, { "reverbMix", 0.15f } } },
-        { "Metal Chug",          { { "ampType", 3 }, { "gain", 7.5f }, { "odOn", 1 }, { "odDrive", 0.0f }, { "odTone", 0.6f },
+        { "Metal Chug", "JN Studio",          { { "ampType", 3 }, { "gain", 7.5f }, { "odOn", 1 }, { "odDrive", 0.0f }, { "odTone", 0.6f },
                                    { "odLevel", 6.0f }, { "gate", -50 }, { "bass", 6.0f }, { "mid", 4.0f }, { "treble", 6.5f },
                                    { "presence", 6.5f }, { "mic2", 2 }, { "micMix", 40 } } },
-        { "Metal Lead",          { { "ampType", 3 }, { "gain", 8.5f }, { "master", 5.5f }, { "odOn", 1 }, { "odDrive", 0.1f }, { "odTone", 0.6f },
+        { "Metal Lead", "JN Studio",          { { "ampType", 3 }, { "gain", 8.5f }, { "master", 5.5f }, { "odOn", 1 }, { "odDrive", 0.1f }, { "odTone", 0.6f },
                                    { "odLevel", 5.0f }, { "gate", -58 }, { "mid", 6.5f }, { "treble", 6.0f }, { "presence", 6.0f },
                                    { "delayOn", 1 }, { "delayTime", 450 }, { "delayFeedback", 0.35f }, { "delayMix", 0.22f },
                                    { "reverbOn", 1 }, { "reverbSize", 0.6f }, { "reverbMix", 0.18f } } },
-        // Disetel dari rekaman DI Squier 60s single-coil (pickup bridge)
-        { "Seize the Day Lead",  { { "ampType", 3 }, { "gain", 7.0f }, { "bass", 5.0f }, { "mid", 7.0f }, { "treble", 5.5f },
+        { "Dirty Pedal Rock", "JN Studio",    { { "ampType", 1 }, { "gain", 4.0f }, { "distOn", 1 }, { "distDrive", 0.45f },
+                                   { "distTone", 0.55f }, { "gate", -65 }, { "mid", 6.0f } } },
+        { "Seize the Day Lead", "Artis & Lagu",  { { "ampType", 3 }, { "gain", 7.0f }, { "bass", 5.0f }, { "mid", 7.0f }, { "treble", 5.5f },
                                    { "presence", 5.5f }, { "master", 3.5f }, { "gate", -50 },
                                    { "odOn", 1 }, { "odDrive", 0.25f }, { "odTone", 0.45f }, { "odLevel", 6.0f },
                                    { "eqOn", 1 }, { "eq100", 0.0f }, { "eq400", 2.0f }, { "eq800", 2.5f }, { "eq2k", 0.5f }, { "eq5k", -2.5f },
                                    { "cabType", 0 }, { "mic1", 0 }, { "mic2", 1 }, { "micMix", 35 }, { "room", 15 },
                                    { "delayOn", 1 }, { "delayTime", 400 }, { "delayFeedback", 0.35f }, { "delayMix", 0.22f },
                                    { "reverbOn", 1 }, { "reverbSize", 0.6f }, { "reverbMix", 0.18f } } },
-        // Disetel dari rekaman DI Squier 60s single-coil (pickup neck)
-        { "So Far Away Clean",   { { "ampType", 0 }, { "gain", 3.0f }, { "bass", 4.5f }, { "mid", 5.0f }, { "treble", 6.5f },
+        { "So Far Away Clean", "Artis & Lagu",   { { "ampType", 0 }, { "gain", 3.0f }, { "bass", 4.5f }, { "mid", 5.0f }, { "treble", 6.5f },
                                    { "presence", 6.0f }, { "master", 7.0f }, { "gate", -56 },
                                    { "compOn", 1 }, { "compSustain", 4.0f }, { "compLevel", 0.0f },
                                    { "eqOn", 1 }, { "eq100", -2.0f }, { "eq400", -1.0f }, { "eq800", 0.0f }, { "eq2k", 1.5f }, { "eq5k", 2.0f },
@@ -51,8 +52,8 @@ const std::vector<Preset>& factoryPresets()
                                    { "chorusOn", 1 }, { "chorusRate", 0.7f }, { "chorusDepth", 0.35f }, { "chorusMix", 0.35f },
                                    { "delayOn", 1 }, { "delayTime", 380 }, { "delayFeedback", 0.25f }, { "delayMix", 0.15f },
                                    { "reverbOn", 1 }, { "reverbSize", 0.7f }, { "reverbMix", 0.28f } } },
-        { "Dirty Pedal Rock",    { { "ampType", 1 }, { "gain", 4.0f }, { "distOn", 1 }, { "distDrive", 0.45f },
-                                   { "distTone", 0.55f }, { "gate", -65 }, { "mid", 6.0f } } },
+        // Disetel dari rekaman DI Squier 60s (dibuat oleh Tests/MakePresets + tools/gen_factory_presets.py)
+#include "FactoryPresetsDI.inc"
     };
     return presets;
 }
@@ -69,6 +70,7 @@ JNStudioAmpProcessor::JNStudioAmpProcessor()
 {
     setCurrentProgram (0);
     undoManager.clearUndoHistory();
+    startTimerHz (20);   // memproses permintaan MIDI (ganti preset) di message thread
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout JNStudioAmpProcessor::createParameterLayout()
@@ -165,7 +167,16 @@ bool JNStudioAmpProcessor::isBusesLayoutSupported (const BusesLayout& layouts) c
 void JNStudioAmpProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     currentSampleRate = sampleRate;
+    lastBlockSize = samplesPerBlock;
+
+    // Eco = 2x, High = 4x, Auto = Eco saat main/rekam, High saat export offline
+    const bool high = qualityMode == qualityHigh || (qualityMode == qualityAuto && isNonRealtime());
+    amp.setOversamplingLog2 (high ? 2 : 1);
     amp.prepare (sampleRate, samplesPerBlock);
+
+    tunerDecim = juce::jmax (1, juce::roundToInt (sampleRate / 24000.0));
+    tunerDecimCount = 0;
+    tunerAccum = 0.0f;
     setLatencySamples (amp.getLatencyInSamples());
 
     monoBuffer.setSize (1, samplesPerBlock, false, true, true);
@@ -194,7 +205,7 @@ void JNStudioAmpProcessor::prepareToPlay (double sampleRate, int samplesPerBlock
     reverb.reset();
 }
 
-void JNStudioAmpProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+void JNStudioAmpProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     juce::ScopedNoDenormals noDenormals;
 
@@ -202,9 +213,20 @@ void JNStudioAmpProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
     const int numOut = getTotalNumOutputChannels();
     const int n = buffer.getNumSamples();
 
-    if (on ("bypass"))
+    handleMidi (midi);
+    midi.clear();
+
+    const bool tunerOn = tunerActive.load();
+    if (tunerOn && numIn > 0)
+        captureTuner (buffer.getReadPointer (0), n);
+    const bool muteForTuner = tunerOn && tunerMute.load();
+
+    if (on ("bypass") || muteForTuner)
     {
-        if (numIn == 1 && numOut > 1)
+        if (muteForTuner)
+            for (int ch = 0; ch < buffer.getNumChannels(); ++ch)
+                buffer.clear (ch, 0, n);
+        else if (numIn == 1 && numOut > 1)
             buffer.copyFrom (1, 0, buffer, 0, 0, n);
         outputPeak = 0.0f;
         return;
@@ -341,6 +363,142 @@ void JNStudioAmpProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce:
 }
 
 //==============================================================================
+void JNStudioAmpProcessor::handleMidi (const juce::MidiBuffer& midi)
+{
+    for (const auto meta : midi)
+    {
+        const auto m = meta.getMessage();
+        if (m.isProgramChange())
+            pendingProgram = m.getProgramChangeNumber();
+        else if (m.isController() && m.getControllerValue() >= 64)
+        {
+            const int cc = m.getControllerNumber();
+            if (cc == ccNextPreset)      pendingStep += 1;
+            else if (cc == ccPrevPreset) pendingStep -= 1;
+            else if (cc == ccToggleAB)   pendingAB += 1;
+        }
+    }
+}
+
+void JNStudioAmpProcessor::timerCallback()
+{
+    processPendingMidiRequests();
+}
+
+void JNStudioAmpProcessor::processPendingMidiRequests()
+{
+    if (const int prog = pendingProgram.exchange (-1); prog >= 0)
+    {
+        if (prog < getAllPresetNames().size())
+            loadPreset (prog);
+    }
+    if (const int step = pendingStep.exchange (0); step != 0)
+        stepPreset (step);
+    if (const int ab = pendingAB.exchange (0); (ab & 1) != 0)
+        switchToSlot (1 - activeSlot);
+}
+
+void JNStudioAmpProcessor::captureTuner (const float* x, int n)
+{
+    int pos = tunerWritePos.load (std::memory_order_relaxed);
+    const float scale = 1.0f / (float) tunerDecim;
+    for (int i = 0; i < n; ++i)
+    {
+        tunerAccum += x[i];
+        if (++tunerDecimCount >= tunerDecim)
+        {
+            tunerBuffer[(size_t) pos] = tunerAccum * scale;
+            pos = (pos + 1) & (tunerBufferSize - 1);
+            tunerAccum = 0.0f;
+            tunerDecimCount = 0;
+        }
+    }
+    tunerWritePos.store (pos, std::memory_order_release);
+}
+
+double JNStudioAmpProcessor::getTunerSamples (float* dest, int num) const
+{
+    num = juce::jmin (num, tunerBufferSize);
+    const int end = tunerWritePos.load (std::memory_order_acquire);
+    for (int i = 0; i < num; ++i)
+        dest[i] = tunerBuffer[(size_t) ((end - num + i + tunerBufferSize) & (tunerBufferSize - 1))];
+    return currentSampleRate / (double) tunerDecim;
+}
+
+//==============================================================================
+void JNStudioAmpProcessor::setQualityMode (int mode)
+{
+    mode = juce::jlimit (0, 2, mode);
+    if (mode == qualityMode)
+        return;
+    qualityMode = mode;
+
+    if (lastBlockSize > 0)
+    {
+        suspendProcessing (true);
+        prepareToPlay (currentSampleRate, lastBlockSize);
+        suspendProcessing (false);
+    }
+}
+
+//==============================================================================
+void JNStudioAmpProcessor::captureSlot (int i)
+{
+    auto& sl = slots[i];
+    sl.state = apvts.copyState();
+    sl.state.setProperty ("irPath", irFile.getFullPathName(), nullptr);
+    sl.name = currentPresetName;
+    sl.index = currentPresetIndex;
+    sl.snap = snapshot;
+    sl.valid = true;
+}
+
+void JNStudioAmpProcessor::switchToSlot (int target)
+{
+    target = juce::jlimit (0, 1, target);
+    if (target == activeSlot)
+        return;
+
+    captureSlot (activeSlot);
+    if (! slots[target].valid)
+        slots[target] = slots[activeSlot];   // B kosong: mulai dari salinan A
+    else
+    {
+        const auto& sl = slots[target];
+        const bool bypassed = on ("bypass");
+        applyState (sl.state);
+        if (auto* b = apvts.getParameter ("bypass"))
+            b->setValueNotifyingHost (bypassed ? 1.0f : 0.0f);
+        currentPresetName = sl.name;
+        currentPresetIndex = sl.index;
+        currentFactory = juce::jlimit (0, getNumFactoryPresets() - 1, sl.index);
+        snapshot = sl.snap;
+    }
+    activeSlot = target;
+}
+
+void JNStudioAmpProcessor::copyActiveSlotToOther()
+{
+    captureSlot (activeSlot);
+    slots[1 - activeSlot] = slots[activeSlot];
+}
+
+//==============================================================================
+juce::StringArray JNStudioAmpProcessor::getFactoryCategories()
+{
+    juce::StringArray cats;
+    for (const auto& pr : factoryPresets())
+        cats.addIfNotAlreadyThere (pr.category);
+    return cats;
+}
+
+juce::String JNStudioAmpProcessor::getFactoryCategory (int index)
+{
+    if (juce::isPositiveAndBelow (index, (int) factoryPresets().size()))
+        return factoryPresets()[(size_t) index].category;
+    return {};
+}
+
 int JNStudioAmpProcessor::getNumPrograms() { return (int) factoryPresets().size(); }
 int JNStudioAmpProcessor::getNumFactoryPresets() const { return (int) factoryPresets().size(); }
 
@@ -381,6 +539,12 @@ juce::Array<juce::File> JNStudioAmpProcessor::getUserPresetFiles() const
 {
     auto files = getUserPresetFolder().findChildFiles (juce::File::findFiles, false, "*" + presetExtension);
     files.sort();
+
+    // File lama yang namanya sama dengan preset pabrik tidak ditampilkan dua kali
+    juce::StringArray factoryNames;
+    for (const auto& pr : factoryPresets())
+        factoryNames.add (pr.name);
+    files.removeIf ([&] (const juce::File& f) { return factoryNames.contains (f.getFileNameWithoutExtension(), true); });
     return files;
 }
 
@@ -455,9 +619,12 @@ void JNStudioAmpProcessor::stepPreset (int delta)
 
 bool JNStudioAmpProcessor::saveUserPreset (const juce::String& rawName)
 {
-    const auto name = juce::File::createLegalFileName (rawName.trim());
+    auto name = juce::File::createLegalFileName (rawName.trim());
     if (name.isEmpty())
         return false;
+    for (const auto& pr : factoryPresets())
+        if (name.equalsIgnoreCase (pr.name))
+            name << " (user)";
 
     auto folder = getUserPresetFolder();
     if (! folder.createDirectory())
@@ -532,6 +699,7 @@ void JNStudioAmpProcessor::getStateInformation (juce::MemoryBlock& destData)
     state.setProperty ("irPath", irFile.getFullPathName(), nullptr);
     state.setProperty ("presetName", currentPresetName, nullptr);
     state.setProperty ("presetIndex", currentPresetIndex, nullptr);
+    state.setProperty ("quality", qualityMode, nullptr);
     if (auto xml = state.createXml())
         copyXmlToBinary (*xml, destData);
 }
@@ -545,7 +713,8 @@ void JNStudioAmpProcessor::setStateInformation (const void* data, int sizeInByte
             return;
 
         currentPresetName = state.getProperty ("presetName", "Default").toString();
-        currentPresetIndex = state.getProperty ("presetIndex", -1);
+        currentPresetIndex = getAllPresetNames().indexOf (currentPresetName);   // urutan preset bisa berubah antar versi
+        setQualityMode (state.getProperty ("quality", (int) qualityHigh));
         applyState (state);
         takeSnapshot();
         undoManager.clearUndoHistory();

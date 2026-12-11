@@ -365,6 +365,186 @@ void IRLoaderPanel::paint (Graphics& g)
 }
 
 //==============================================================================
+namespace
+{
+const char* const noteNames[] { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+}
+
+TunerPage::TunerPage (JNStudioAmpProcessor& p) : ChassisPage (135.0f), processor (p)
+{
+    samples.resize (2048);
+
+    addAndMakeVisible (muteSwitch);
+    muteSwitch.setToggleState (processor.tunerMute.load(), juce::dontSendNotification);
+    muteSwitch.setTooltip ("Matikan suara keluar selama tuner terbuka");
+    muteSwitch.onClick = [this] { processor.tunerMute = muteSwitch.getToggleState(); repaint (getPlateArea()); };
+
+    for (auto* b : { &refDown, &refUp })
+        addAndMakeVisible (b);
+    refDown.onClick = [this] { setReference (processor.tunerReference.load() - 1.0f); };
+    refUp.onClick   = [this] { setReference (processor.tunerReference.load() + 1.0f); };
+}
+
+TunerPage::~TunerPage()
+{
+    processor.setTunerActive (false);
+}
+
+void TunerPage::setReference (float hz)
+{
+    processor.tunerReference = juce::jlimit (430.0f, 450.0f, hz);
+    repaint();
+}
+
+void TunerPage::visibilityChanged()
+{
+    const bool showing = isVisible();
+    processor.setTunerActive (showing);
+    if (showing)
+        startTimerHz (25);
+    else
+    {
+        stopTimer();
+        history.clear();
+        hasSignal = false;
+        noteMidi = -1;
+    }
+}
+
+void TunerPage::resized()
+{
+    const auto plate = getPlateArea();
+    muteSwitch.setBounds (plate.getX() + 30, plate.getY() + 8, 36, plate.getHeight() - 16);
+    refDown.setBounds (plate.getX() + 300, plate.getY() + 40, 30, 30);
+    refUp.setBounds (plate.getX() + 452, plate.getY() + 40, 30, 30);
+}
+
+void TunerPage::timerCallback()
+{
+    const double rate = processor.getTunerSamples (samples.data(), (int) samples.size());
+    const auto r = detector.detect (samples.data(), (int) samples.size(), rate);
+    const auto now = juce::Time::getMillisecondCounter();
+
+    if (r.frequency > 0.0f && r.clarity > 0.85f)
+    {
+        history.push_back (r.frequency);
+        if (history.size() > 5)
+            history.erase (history.begin());
+        auto sorted = history;
+        std::sort (sorted.begin(), sorted.end());
+        const float f = sorted[sorted.size() / 2];
+
+        const auto info = jnamp::frequencyToNote (f, processor.tunerReference.load());
+        if (info.midi != noteMidi || ! hasSignal)
+            cents = info.cents;
+        else
+            cents += 0.35f * (info.cents - cents);
+        noteMidi = info.midi;
+        frequency = f;
+        hasSignal = true;
+        lastValidMs = now;
+    }
+    else if (hasSignal && now - lastValidMs > 1500)
+    {
+        hasSignal = false;
+        history.clear();
+    }
+    repaint (getGrilleArea());
+}
+
+void TunerPage::paintGrilleContent (Graphics& g, Rectangle<float> grille)
+{
+    auto r = grille.reduced (40.0f, 10.0f);
+    const bool active = hasSignal && noteMidi >= 0;
+    const bool inTune = active && std::abs (cents) < 3.0f;
+    const auto green = juce::Colour (0xff3ddc68);
+
+    // Nama nada
+    auto top = r.removeFromTop (62.0f);
+    g.setFont (font (54.0f, true));
+    g.setColour (! active ? Colours::textFaint : inTune ? green : Colours::white);
+    const juce::String name = active ? juce::String (noteNames[noteMidi % 12]) : juce::String ("-");
+    g.drawText (name, top, Justification::centred);
+    if (active)
+    {
+        g.setFont (font (18.0f, true));
+        g.setColour (Colours::textDim);
+        const float w = juce::GlyphArrangement::getStringWidth (font (54.0f, true), name);
+        g.drawText (juce::String (noteMidi / 12 - 1), Rectangle<float> (top.getCentreX() + w * 0.5f + 4.0f, top.getY() + 30.0f, 30.0f, 24.0f),
+                    Justification::centredLeft);
+    }
+
+    // Info kiri/kanan
+    g.setFont (font (14.0f));
+    g.setColour (Colours::textDim);
+    g.drawText (active ? juce::String (frequency, 1) + " Hz" : juce::String ("Petik satu senar"),
+                Rectangle<float> (top.getX(), top.getY() + 10.0f, 200.0f, 22.0f), Justification::centredLeft);
+    g.drawText (active ? (cents >= 0 ? "+" : "") + juce::String (juce::roundToInt (cents)) + " cent" : juce::String(),
+                Rectangle<float> (top.getX(), top.getY() + 32.0f, 200.0f, 22.0f), Justification::centredLeft);
+    g.drawText ("A4 = " + juce::String (juce::roundToInt (processor.tunerReference.load())) + " Hz",
+                Rectangle<float> (top.getRight() - 200.0f, top.getY() + 10.0f, 200.0f, 22.0f), Justification::centredRight);
+    g.setColour (processor.tunerMute.load() ? Colours::orange : Colours::textFaint);
+    g.drawText (processor.tunerMute.load() ? "OUTPUT MUTE" : "OUTPUT AKTIF",
+                Rectangle<float> (top.getRight() - 200.0f, top.getY() + 32.0f, 200.0f, 22.0f), Justification::centredRight);
+
+    // Strip LED cent (-50..+50)
+    r.removeFromTop (6.0f);
+    auto strip = r.removeFromTop (26.0f).withSizeKeepingCentre (620.0f, 22.0f);
+    constexpr int segs = 25;
+    const float segW = strip.getWidth() / (float) segs;
+    const int lit = active ? juce::jlimit (0, segs - 1, juce::roundToInt ((cents + 50.0f) / 100.0f * (float) (segs - 1))) : -1;
+    for (int i = 0; i < segs; ++i)
+    {
+        auto seg = Rectangle<float> (strip.getX() + segW * (float) i, strip.getY(), segW, strip.getHeight()).reduced (2.0f, 0.0f);
+        const bool centre = i == segs / 2;
+        juce::Colour c = centre ? green : (std::abs (i - segs / 2) <= 3 ? juce::Colour (0xffe2c21a) : Colours::orange);
+        const bool on = active && (i == lit || (centre && inTune));
+        g.setColour (on ? c : c.withAlpha (0.13f));
+        g.fillRoundedRectangle (seg, 2.5f);
+        if (on)
+        {
+            g.setColour (c.withAlpha (0.35f));
+            g.fillRoundedRectangle (seg.expanded (2.0f, 3.0f), 4.0f);
+        }
+    }
+    g.setFont (font (11.0f));
+    g.setColour (Colours::textFaint);
+    auto labels = r.removeFromTop (14.0f).withSizeKeepingCentre (620.0f, 14.0f);
+    g.drawText ("-50", labels, Justification::centredLeft);
+    g.drawText ("0", labels, Justification::centred);
+    g.drawText ("+50", labels, Justification::centredRight);
+}
+
+void TunerPage::paintPlateContent (Graphics& g, Rectangle<float> plate)
+{
+    g.setColour (Colours::text);
+    g.setFont (font (13.0f, true));
+    g.drawText ("MUTE", Rectangle<float> (plate.getX() + 76, plate.getY() + 18, 120, 18), Justification::centredLeft);
+    g.setFont (font (12.0f));
+    g.setColour (Colours::textDim);
+    g.drawText ("Senyap saat stem", Rectangle<float> (plate.getX() + 76, plate.getY() + 38, 160, 18), Justification::centredLeft);
+    drawLed (g, { plate.getX() + 86, plate.getY() + 66 }, 4.5f, muteSwitch.getToggleState());
+
+    drawDivider (g, plate.getX() + 250, plate.getY() + 12, plate.getBottom() - 12);
+    g.setColour (Colours::orange);
+    g.setFont (font (13.0f, true));
+    g.drawText ("REFERENSI A4", Rectangle<float> (plate.getX() + 270, plate.getY() + 12, 240, 18), Justification::centred);
+    g.setColour (Colours::white);
+    g.setFont (font (20.0f, true));
+    g.drawText (juce::String (juce::roundToInt (processor.tunerReference.load())) + " Hz",
+                Rectangle<float> (plate.getX() + 330, plate.getY() + 40, 122, 30), Justification::centred);
+
+    drawDivider (g, plate.getX() + 530, plate.getY() + 12, plate.getBottom() - 12);
+    g.setColour (Colours::textDim);
+    g.setFont (font (12.5f));
+    g.drawFittedText ("Petik satu senar dan biarkan berbunyi. Hijau = pas.\n"
+                      "Standar: E A D G B E  |  Drop D: D A D G B E\n"
+                      "Tuner aktif hanya saat halaman ini dibuka.",
+                      Rectangle<float> (plate.getX() + 550, plate.getY() + 10, plate.getWidth() - 570, plate.getHeight() - 20).toNearestInt(),
+                      Justification::centredLeft, 3);
+}
+
+//==============================================================================
 MainView::MainView (JNStudioAmpProcessor& p) : processor (p)
 {
     setLookAndFeel (&lnf);
@@ -373,6 +553,11 @@ MainView::MainView (JNStudioAmpProcessor& p) : processor (p)
     // ---------- Header ----------
     for (auto* b : { &prevPreset, &nextPreset, &saveButton, &deleteButton, &undoButton, &redoButton, &settingsButton, &powerButton })
         addAndMakeVisible (b);
+    for (auto* b : std::initializer_list<juce::Button*> { &abA, &abB, &abCopy })
+        addAndMakeVisible (b);
+    abA.onClick = [this] { processor.switchToSlot (0); };
+    abB.onClick = [this] { processor.switchToSlot (1); };
+    abCopy.onClick = [this] { processor.copyActiveSlotToOther(); };
     addAndMakeVisible (presetSelector);
 
     prevPreset.onClick = [this] { processor.stepPreset (-1); };
@@ -393,7 +578,7 @@ MainView::MainView (JNStudioAmpProcessor& p) : processor (p)
     const std::pair<Icon, const char*> side[] {
         { Icon::amp, "Amp" }, { Icon::cabinet, "Cabinet" }, { Icon::pedals, "Pedals" }, { Icon::irLoader, "IR Loader" },
         { Icon::eq, "EQ" }, { Icon::compressor, "Compressor" }, { Icon::reverb, "Reverb" }, { Icon::delay, "Delay" },
-        { Icon::modulation, "Modulation" } };
+        { Icon::modulation, "Modulation" }, { Icon::tuner, "Tuner" } };
     for (int i = 0; i < numPages; ++i)
     {
         auto* b = sideButtons.add (new SidebarButton (side[i].first, side[i].second));
@@ -438,6 +623,7 @@ MainView::MainView (JNStudioAmpProcessor& p) : processor (p)
         Section { "CHORUS", "chorusOn", { Item { Item::knob, "chorusRate", "RATE", "0.1", "5Hz" },
                                           Item { Item::knob, "chorusDepth", "DEPTH" },
                                           Item { Item::knob, "chorusMix", "MIX" } } } }));
+    pages.add (new TunerPage (processor));
     for (auto* pg : pages)
         addChildComponent (pg);
 
@@ -516,6 +702,9 @@ void MainView::showPage (int page)
 void MainView::resized()
 {
     // Header
+    abA.setBounds (424, 15, 32, 34);
+    abB.setBounds (458, 15, 32, 34);
+    abCopy.setBounds (490, 14, 34, 36);
     prevPreset.setBounds (536, 16, 32, 32);
     presetSelector.setBounds (574, 12, 248, 40);
     nextPreset.setBounds (824, 16, 32, 32);
@@ -528,7 +717,7 @@ void MainView::resized()
 
     // Sidebar
     for (int i = 0; i < sideButtons.size(); ++i)
-        sideButtons[i]->setBounds (0, 92 + juce::roundToInt ((float) i * 46.5f), 170, 46);
+        sideButtons[i]->setBounds (0, 80 + juce::roundToInt ((float) i * 46.0f), 170, 45);
 
     for (auto* pg : pages)
         pg->setBounds (182, 64, 1046, 326);
@@ -561,8 +750,9 @@ void MainView::paint (Graphics& g)
     g.drawHorizontalLine (63, 0.0f, (float) baseWidth);
     drawHeaderLogo (g, { 26.0f, 13.0f, 290.0f, 38.0f });
     g.setColour (Colours::textDim.brighter (0.2f));
-    g.setFont (font (15.0f));
-    g.drawText ("Guitar Effects & Amp Suite", 322, 20, 200, 26, Justification::centredLeft);
+    g.setFont (font (12.5f));
+    g.drawText ("Guitar Effects", 322, 16, 96, 16, Justification::centredLeft);
+    g.drawText ("& Amp Suite", 322, 32, 96, 16, Justification::centredLeft);
 
     auto groupBox = [&g] (Rectangle<float> r)
     {
@@ -571,6 +761,7 @@ void MainView::paint (Graphics& g)
         g.setColour (juce::Colour (0xff27272b));
         g.drawRoundedRectangle (r, 9.0f, 1.0f);
     };
+    groupBox ({ 420, 12, 106, 40 });
     groupBox ({ 530, 12, 332, 40 });
     groupBox ({ 878, 12, 84, 40 });
     groupBox ({ 976, 12, 102, 40 });
@@ -650,6 +841,8 @@ void MainView::tick()
 
     presetSelector.setPreset (processor.getCurrentPresetName(), processor.isPresetDirty());
     deleteButton.setEnabled (processor.isCurrentPresetUser());
+    abA.setToggleState (processor.getActiveSlot() == 0, juce::dontSendNotification);
+    abB.setToggleState (processor.getActiveSlot() == 1, juce::dontSendNotification);
     undoButton.setEnabled (processor.undoManager.canUndo());
     redoButton.setEnabled (processor.undoManager.canRedo());
 
@@ -687,10 +880,19 @@ void MainView::showPresetMenu()
     const int nf = processor.getNumFactoryPresets();
     const int current = processor.getCurrentPresetIndex();
 
-    menu.addSectionHeader ("FACTORY PRESETS");
+    juce::String lastCategory;
     for (int i = 0; i < names.size(); ++i)
     {
-        if (i == nf)
+        if (i < nf)
+        {
+            const auto cat = JNStudioAmpProcessor::getFactoryCategory (i);
+            if (cat != lastCategory)
+            {
+                menu.addSectionHeader (cat.toUpperCase());
+                lastCategory = cat;
+            }
+        }
+        else if (i == nf)
             menu.addSectionHeader ("USER PRESETS");
         menu.addItem (i + 1, names[i], true, i == current);
     }
@@ -750,6 +952,16 @@ void MainView::showSettingsMenu()
     menu.addItem (1, "Buka folder preset user");
     menu.addItem (2, "Reset semua ke default");
     menu.addSeparator();
+    {
+        juce::PopupMenu q;
+        const int mode = processor.getQualityMode();
+        q.addItem (10, "Eco (2x) - CPU ringan, untuk rekaman", true, mode == JNStudioAmpProcessor::qualityEco);
+        q.addItem (11, "High (4x) - kualitas terbaik", true, mode == JNStudioAmpProcessor::qualityHigh);
+        q.addItem (12, "Auto - Eco saat main, High saat export", true, mode == JNStudioAmpProcessor::qualityAuto);
+        menu.addSubMenu (juce::String ("Kualitas suara: ") + (processor.isRunningHighQuality() ? "High" : "Eco"), q);
+    }
+    menu.addItem (4, "MIDI / footswitch...");
+    menu.addSeparator();
     menu.addItem (3, "Tentang JN STUDIO AMP");
 
     menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (&settingsButton), [this] (int r)
@@ -762,6 +974,10 @@ void MainView::showSettingsMenu()
         }
         else if (r == 2)
             processor.resetToDefault();
+        else if (r >= 10 && r <= 12)
+            processor.setQualityMode (r - 10);
+        else if (r == 4)
+            showMidiInfo();
         else if (r == 3)
             juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::InfoIcon)
                                               .withTitle ("JN STUDIO AMP")
@@ -769,6 +985,19 @@ void MainView::showSettingsMenu()
                                                             "\n\nRock / Pop Punk / Metal\n(c) JN STUDIO")
                                               .withButton ("OK").withAssociatedComponent (this), nullptr);
     });
+}
+
+void MainView::showMidiInfo()
+{
+    juce::AlertWindow::showAsync (juce::MessageBoxOptions().withIconType (juce::MessageBoxIconType::InfoIcon)
+                                      .withTitle ("MIDI / Footswitch")
+                                      .withMessage ("Kirim MIDI ke JN STUDIO AMP (di Cubase: output track MIDI -> JN STUDIO AMP):\n\n"
+                                                    "Program Change 1, 2, 3 ... = preset ke-1, 2, 3 ... di daftar\n"
+                                                    "CC " + juce::String (JNStudioAmpProcessor::ccNextPreset) + " = preset berikutnya\n"
+                                                    "CC " + juce::String (JNStudioAmpProcessor::ccPrevPreset) + " = preset sebelumnya\n"
+                                                    "CC " + juce::String (JNStudioAmpProcessor::ccToggleAB) + " = pindah A / B\n\n"
+                                                    "CC aktif saat nilainya 64 atau lebih (tekan footswitch).")
+                                      .withButton ("OK").withAssociatedComponent (this), nullptr);
 }
 
 //==============================================================================

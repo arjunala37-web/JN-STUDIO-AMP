@@ -26,7 +26,7 @@ enum class Icon
 {
     prev, next, save, trash, undo, redo, gear, power,
     amp, cabinet, pedals, irLoader, eq, compressor, reverb, delay, modulation,
-    mic, arrowLeft
+    mic, arrowLeft, tuner, copy
 };
 
 juce::Font font (float size, bool bold = false, bool italic = false);
