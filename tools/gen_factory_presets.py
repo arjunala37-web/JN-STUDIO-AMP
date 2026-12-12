@@ -15,7 +15,8 @@ ORDER = [
                       "Scorpion Lead", "Scorpion Chug", "Scorpion Clean", "Acoustic Sim"]),
     ("Melayu & Indonesia", ["Lead Dangdut", "Slow Rock Melayu Lead", "Rock Kapak Rhythm",
                             "Balada Melayu Clean", "Pop Yeh-Yeh Twang",
-                            "Ari Lasso Clean", "Ari Lasso Crunch", "Ari Lasso Lead"]),
+                            "Ari Lasso Clean", "Ari Lasso Crunch", "Ari Lasso Lead",
+                            "Suling Lead"]),
 ]
 
 def fmt(v):

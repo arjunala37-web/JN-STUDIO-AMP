@@ -149,6 +149,20 @@ const std::vector<Def> defs {
         { "cabType", 0 }, { "mic1", 0 }, { "mic2", 1 }, { "micMix", 30 }, { "room", 15 },
         { "delayOn", 1 }, { "delayTime", 380 }, { "delayFeedback", 0.35f }, { "delayMix", 0.22f },
         { "reverbOn", 1 }, { "reverbSize", 0.65f }, { "reverbMix", 0.2f } } },
+
+    // Suara suling dari pickup bridge: amp British gain sedang (tanpa pedal OD) + compressor
+    // sustain penuh supaya nada panjang dan rata. Semua harmonik atas dibuang (treble/presence 0,
+    // EQ 2k/5k -12 dB, 800 Hz -3 dB, mic pita R121, kabinet 1x12) sehingga tersisa nada dasar
+    // yang bulat. Chorus 5 Hz tipis = getaran seperti vibrato tiupan.
+    { "Suling Lead", 57.0, 88.5, -6.0f,
+      { { "ampType", 1 }, { "gain", 5.0f }, { "bass", 4.0f }, { "mid", 6.0f }, { "treble", 0.0f }, { "presence", 0.0f },
+        { "master", 6.0f }, { "gate", -55 },
+        { "compOn", 1 }, { "compSustain", 10.0f }, { "compLevel", 0.0f },
+        { "eqOn", 1 }, { "eq100", -6.0f }, { "eq400", 3.0f }, { "eq800", -3.0f }, { "eq2k", -12.0f }, { "eq5k", -12.0f },
+        { "cabType", 3 }, { "mic1", 1 }, { "mic2", 1 }, { "micMix", 0 }, { "room", 25 },
+        { "chorusOn", 1 }, { "chorusRate", 5.0f }, { "chorusDepth", 0.12f }, { "chorusMix", 0.6f },
+        { "delayOn", 1 }, { "delayTime", 350 }, { "delayFeedback", 0.25f }, { "delayMix", 0.18f },
+        { "reverbOn", 1 }, { "reverbSize", 0.75f }, { "reverbMix", 0.3f } } },
 };
 
 bool ampOff (const Def& d);

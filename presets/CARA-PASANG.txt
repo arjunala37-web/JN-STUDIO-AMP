@@ -20,6 +20,10 @@ Preset gaya Ari Lasso (band pengiring):
 - Ari Lasso Crunch : pickup BRIDGE (chord reff, crunch ringan)
 - Ari Lasso Lead   : pickup BRIDGE (melodi/solo, sustain + delay)
 
+Suara suling:
+- Suling Lead      : pickup BRIDGE atau NECK, petik lembut dengan jari/ujung pick,
+                     volume gitar dinaikkan pelan (swell) di awal nada, vibrato jari
+
 CATATAN v1.1.0: semua preset di atas sudah ada di dalam plugin (menu preset,
 kategori "Artis & Lagu" dan "Melayu & Indonesia"). File .jnpreset di folder ini
 tetap boleh dipakai; salinan lama di folder preset user tidak muncul dobel.
